@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Scientific Calculator</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="calculator">
+    <input type="text" id="display" readonly>
+
+    <div class="buttons">
+        <button onclick="func('sin')">sin</button>
+        <button onclick="func('cos')">cos</button>
+        <button onclick="func('tan')">tan</button>
+        <button onclick="setMode('deg')">deg</button>
+
+        <button onclick="func('log')">log</button>
+        <button onclick="func('ln')">ln</button>
+        <button onclick="func('sqrt')">√</button>
+        <button onclick="setMode('rad')">rad</button>
+
+        <button onclick="add('π')">π</button>
+        <button onclick="add('e')">e</button>
+        <button onclick="func('fact')">!</button>
+        <button onclick="clearDisplay()">AC</button>
+
+        <button onclick="add('7')">7</button>
+        <button onclick="add('8')">8</button>
+        <button onclick="add('9')">9</button>
+        <button onclick="add('/')">÷</button>
+
+        <button onclick="add('4')">4</button>
+        <button onclick="add('5')">5</button>
+        <button onclick="add('6')">6</button>
+        <button onclick="add('*')">×</button>
+
+        <button onclick="add('1')">1</button>
+        <button onclick="add('2')">2</button>
+        <button onclick="add('3')">3</button>
+        <button onclick="add('-')">−</button>
+
+        <button onclick="add('0')">0</button>
+        <button onclick="add('.')">.</button>
+        <button onclick="add('%')">%</button>
+        <button onclick="calculate()">=</button>
+    </div>
+
+    <button class="history-btn" onclick="showHistory()">History</button>
+</div>
+
+<script>
+let display = document.getElementById("display");
+
+function add(val) {
+    display.value += val;
+}
+
+function clearDisplay() {
+    display.value = "";
+}
+
+function calculate() {
+    fetch("/calculate", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({expression: display.value})
+    })
+    .then(res => res.json())
+    .then(data => display.value = data.result);
+}
+
+function func(f) {
+    fetch("/function", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({func: f, value: display.value})
+    })
+    .then(res => res.json())
+    .then(data => display.value = data.result);
+}
+
+function setMode(m) {
+    fetch("/mode", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({mode: m})
+    });
+}
+
+function showHistory() {
+    fetch("/history")
+    .then(res => res.json())
+    .then(data => alert(data.join("\n") || "No history"));
+}
+</script>
+
+</body>
+</html>
